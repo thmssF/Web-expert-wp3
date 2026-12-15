@@ -16,7 +16,13 @@ This project uses [Feathers](http://feathersjs.com). An open source framework fo
     npm install
     ```
 
-3. Start your app
+3. Start de databank (Docker): MongoDB op poort 27018, mongo-express op http://localhost:8082
+
+    ```
+    docker compose up -d
+    ```
+
+4. Start your app
 
     ```
     npm start
