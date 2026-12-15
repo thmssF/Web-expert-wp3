@@ -1,0 +1,59 @@
+### Registreren (geen token nodig)
+POST http://localhost:3030/users
+Content-Type: application/json
+
+{
+  "email": "lid@sportclub.be",
+  "password": "wachtwoord123",
+  "name": "Jan Peeters"
+}
+
+### Registreren met ongeldige data (verwacht: 400 BadRequest)
+POST http://localhost:3030/users
+Content-Type: application/json
+
+{
+  "email": "geen-email",
+  "password": "kort",
+  "name": "J"
+}
+
+### Proberen jezelf trainer te maken (verwacht: 400, permissions mag niet meegestuurd worden)
+POST http://localhost:3030/users
+Content-Type: application/json
+
+{
+  "email": "slim@sportclub.be",
+  "password": "wachtwoord123",
+  "name": "Slimme Gebruiker",
+  "permissions": ["trainer"]
+}
+
+### Zelfde e-mailadres nog eens registreren (verwacht: 409 Conflict)
+POST http://localhost:3030/users
+Content-Type: application/json
+
+{
+  "email": "lid@sportclub.be",
+  "password": "wachtwoord123",
+  "name": "Jan Peeters"
+}
+
+### Inloggen (geeft een JWT-token terug)
+POST http://localhost:3030/authentication
+Content-Type: application/json
+
+{
+  "strategy": "local",
+  "email": "lid@sportclub.be",
+  "password": "wachtwoord123"
+}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### Eigen gegevens opvragen (met token)
+GET http://localhost:3030/users
+Authorization: Bearer {{token}}
+
+### Zonder token (verwacht: 401 NotAuthenticated)
+GET http://localhost:3030/users

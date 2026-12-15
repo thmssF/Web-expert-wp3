@@ -9,5 +9,26 @@
     "default": 10,
     "max": 50
   },
-  "mongodb": "mongodb://127.0.0.1:27018/sportclub_planner"
+  "mongodb": "mongodb://127.0.0.1:27018/sportclub_planner",
+  "authentication": {
+    "entity": "user",
+    "service": "users",
+    "secret": "7yUWlnEfs7qUCslJpfQM0K7lraZYwry0",
+    "authStrategies": [
+      "jwt",
+      "local"
+    ],
+    "jwtOptions": {
+      "header": {
+        "typ": "access"
+      },
+      "audience": "https://yourdomain.com",
+      "algorithm": "HS256",
+      "expiresIn": "1d"
+    },
+    "local": {
+      "usernameField": "email",
+      "passwordField": "password"
+    }
+  }
 }
