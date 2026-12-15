@@ -20,7 +20,7 @@ describe('Feathers application tests', () => {
   it('starts and shows the index page', async () => {
     const { data } = await axios.get(appUrl)
 
-    assert.ok(data.indexOf('<html lang="en">') !== -1)
+    assert.ok(data.indexOf('<html lang="nl">') !== -1)
   })
 
   it('shows a 404 JSON error', async () => {
