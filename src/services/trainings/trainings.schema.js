@@ -13,7 +13,8 @@ export const trainingSchema = Type.Object(
     maxParticipants: Type.Integer({ minimum: 1, maximum: 30 }),
     level: Type.Union([Type.Literal('beginner'), Type.Literal('gevorderd')]),
     trainerId: Type.String({ objectid: true }),
-    trainerName: Type.String()
+    trainerName: Type.String(),
+    registeredCount: Type.Integer()
   },
   { $id: 'Training', additionalProperties: false }
 )
@@ -28,6 +29,13 @@ export const trainingResolver = resolve({
       // bv. de trainer is ondertussen verwijderd
       return 'Onbekende trainer'
     }
+  }),
+  // Virtual field: aantal inschrijvingen voor deze training (interne call, dus niet gefilterd op user)
+  registeredCount: virtual(async (training, context) => {
+    const result = await context.app.service('registrations').find({
+      query: { trainingId: training._id.toString(), $limit: 0 }
+    })
+    return result.total
   })
 })
 
