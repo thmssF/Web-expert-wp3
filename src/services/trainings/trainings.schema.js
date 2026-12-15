@@ -1,5 +1,5 @@
 // // For more information about this file see https://dove.feathersjs.com/guides/cli/service.schemas.html
-import { resolve } from '@feathersjs/schema'
+import { resolve, virtual } from '@feathersjs/schema'
 import { Type, getValidator, querySyntax } from '@feathersjs/typebox'
 import { ObjectIdSchema } from '@feathersjs/typebox'
 import { dataValidator, queryValidator } from '../../validators.js'
@@ -12,12 +12,24 @@ export const trainingSchema = Type.Object(
     date: Type.String({ format: 'date-time' }),
     maxParticipants: Type.Integer({ minimum: 1, maximum: 30 }),
     level: Type.Union([Type.Literal('beginner'), Type.Literal('gevorderd')]),
-    trainerId: Type.String({ objectid: true })
+    trainerId: Type.String({ objectid: true }),
+    trainerName: Type.String()
   },
   { $id: 'Training', additionalProperties: false }
 )
 export const trainingValidator = getValidator(trainingSchema, dataValidator)
-export const trainingResolver = resolve({})
+export const trainingResolver = resolve({
+  // Virtual field: staat niet in de databank, wordt bij elk resultaat opgehaald uit de users-service
+  trainerName: virtual(async (training, context) => {
+    try {
+      const trainer = await context.app.service('users').get(training.trainerId)
+      return trainer.name
+    } catch (error) {
+      // bv. de trainer is ondertussen verwijderd
+      return 'Onbekende trainer'
+    }
+  })
+})
 
 export const trainingExternalResolver = resolve({})
 
