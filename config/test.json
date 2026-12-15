@@ -1,3 +1,4 @@
 {
-  "port": 8998
+  "port": 8998,
+  "mongodb": "mongodb://127.0.0.1:27018/sportclub_planner_test"
 }
