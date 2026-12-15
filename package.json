@@ -1,0 +1,67 @@
+{
+  "name": "sportclub-planner",
+  "description": "Trainingsplanner voor een sportclub",
+  "version": "0.0.0",
+  "homepage": "",
+  "private": true,
+  "keywords": [
+    "feathers"
+  ],
+  "author": {},
+  "contributors": [],
+  "bugs": {},
+  "engines": {
+    "node": ">= 22.14.0"
+  },
+  "feathers": {
+    "language": "js",
+    "packager": "npm",
+    "database": "mongodb",
+    "framework": "express",
+    "transports": [
+      "rest",
+      "websockets"
+    ],
+    "schema": "typebox"
+  },
+  "directories": {
+    "lib": "src",
+    "test": "test"
+  },
+  "main": "lib/index",
+  "type": "module",
+  "scripts": {
+    "start": "node src",
+    "dev": "nodemon src/",
+    "prettier": "npx prettier \"**/*.js\" --write",
+    "mocha": "cross-env NODE_ENV=test mocha test/ --recursive --exit",
+    "test": "npm run mocha",
+    "bundle:client": "npm pack --pack-destination ./public"
+  },
+  "dependencies": {
+    "@feathersjs/adapter-commons": "^5.0.56",
+    "@feathersjs/authentication": "^5.0.56",
+    "@feathersjs/authentication-client": "^5.0.56",
+    "@feathersjs/configuration": "^5.0.56",
+    "@feathersjs/errors": "^5.0.56",
+    "@feathersjs/express": "^5.0.56",
+    "@feathersjs/feathers": "^5.0.56",
+    "@feathersjs/mongodb": "^5.0.56",
+    "@feathersjs/schema": "^5.0.56",
+    "@feathersjs/socketio": "^5.0.56",
+    "@feathersjs/transport-commons": "^5.0.56",
+    "@feathersjs/typebox": "^5.0.56",
+    "compression": "^1.8.2",
+    "mongodb": "^6.19.0",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "@feathersjs/cli": "^5.0.56",
+    "@feathersjs/rest-client": "^5.0.56",
+    "axios": "^1.22.0",
+    "cross-env": "^10.1.0",
+    "mocha": "^12.0.3",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.3"
+  }
+}
