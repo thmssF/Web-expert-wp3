@@ -122,3 +122,6 @@ lib/
 
 # Lokale config met databank-login (niet pushen)
 config/local.json
+
+# WebStorm-instellingen
+.idea/

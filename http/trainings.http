@@ -1,0 +1,78 @@
+### Eerst inloggen (token wordt bewaard in {{token}})
+POST http://localhost:3030/authentication
+Content-Type: application/json
+
+{
+  "strategy": "local",
+  "email": "lid@sportclub.be",
+  "password": "wachtwoord123"
+}
+
+> {% client.global.set("token", response.body.accessToken); %}
+
+### Training aanmaken (met token)
+POST http://localhost:3030/trainings
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Conditietraining",
+  "date": "2027-01-10T19:00:00.000Z",
+  "maxParticipants": 12,
+  "level": "beginner"
+}
+
+> {% client.global.set("trainingId", response.body._id); %}
+
+### Training aanmaken met ongeldige data (verwacht: 400 BadRequest)
+POST http://localhost:3030/trainings
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Yo",
+  "date": "morgen",
+  "maxParticipants": 50,
+  "level": "pro"
+}
+
+### Zelf een trainerId meesturen (verwacht: 400, mag niet)
+POST http://localhost:3030/trainings
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Krachttraining",
+  "date": "2027-01-12T18:00:00.000Z",
+  "maxParticipants": 8,
+  "level": "gevorderd",
+  "trainerId": "6b20fe078f30f98601915d5b"
+}
+
+### Alle trainingen opvragen (met token)
+GET http://localhost:3030/trainings
+Authorization: Bearer {{token}}
+
+### Zoeken op niveau
+GET http://localhost:3030/trainings?level=beginner
+Authorization: Bearer {{token}}
+
+### Eén training opvragen
+GET http://localhost:3030/trainings/{{trainingId}}
+Authorization: Bearer {{token}}
+
+### Training wijzigen (alleen de velden die je meestuurt veranderen)
+PATCH http://localhost:3030/trainings/{{trainingId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "maxParticipants": 15
+}
+
+### Training verwijderen
+DELETE http://localhost:3030/trainings/{{trainingId}}
+Authorization: Bearer {{token}}
+
+### Zonder token (verwacht: 401 NotAuthenticated)
+GET http://localhost:3030/trainings
