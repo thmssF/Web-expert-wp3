@@ -9,7 +9,7 @@ export const checkCapacity = async (context) => {
   const trainingId = data.trainingId.toString()
   const userId = params.user._id.toString()
 
-  // 1. Bestaat de training? get() gooit zelf een NotFound (404) als ze niet bestaat
+  // 1. Bestaat de training?
   const training = await app.service('trainings').get(trainingId)
 
   // 2. Ben je al ingeschreven? ($limit: 0 = geen data ophalen, enkel het aantal (total))

@@ -1,4 +1,22 @@
-### Eerst inloggen (token wordt bewaard in {{token}})
+# Een trainer maak je zo (eenmalig):
+# 1. registreer via users.http, bv. trainer@sportclub.be
+# 2. in mongosh:
+#    mongosh "mongodb://127.0.0.1:27018/sportclub_planner"
+#    db.users.updateOne({ email: "trainer@sportclub.be" }, { $set: { permissions: ["trainer"] } })
+
+### Inloggen als trainer (Tom)
+POST http://localhost:3030/authentication
+Content-Type: application/json
+
+{
+  "strategy": "local",
+  "email": "trainer@sportclub.be",
+  "password": "wachtwoord123"
+}
+
+> {% client.global.set("trainerToken", response.body.accessToken); %}
+
+### Inloggen als lid (Jan)
 POST http://localhost:3030/authentication
 Content-Type: application/json
 
@@ -10,10 +28,22 @@ Content-Type: application/json
 
 > {% client.global.set("token", response.body.accessToken); %}
 
-### Training aanmaken (met token)
+### Inloggen als tweede trainer (Sara)
+POST http://localhost:3030/authentication
+Content-Type: application/json
+
+{
+  "strategy": "local",
+  "email": "trainer2@sportclub.be",
+  "password": "wachtwoord123"
+}
+
+> {% client.global.set("trainer2Token", response.body.accessToken); %}
+
+### Trainer maakt een training aan
 POST http://localhost:3030/trainings
 Content-Type: application/json
-Authorization: Bearer {{token}}
+Authorization: Bearer {{trainerToken}}
 
 {
   "title": "Conditietraining",
@@ -24,10 +54,22 @@ Authorization: Bearer {{token}}
 
 > {% client.global.set("trainingId", response.body._id); %}
 
-### Training aanmaken met ongeldige data (verwacht: 400 BadRequest)
+### Lid probeert een training aan te maken (verwacht: 403 Forbidden)
 POST http://localhost:3030/trainings
 Content-Type: application/json
 Authorization: Bearer {{token}}
+
+{
+  "title": "Mijn eigen training",
+  "date": "2027-01-10T19:00:00.000Z",
+  "maxParticipants": 12,
+  "level": "beginner"
+}
+
+### Ongeldige data (verwacht: 400 BadRequest)
+POST http://localhost:3030/trainings
+Content-Type: application/json
+Authorization: Bearer {{trainerToken}}
 
 {
   "title": "Yo",
@@ -39,7 +81,7 @@ Authorization: Bearer {{token}}
 ### Zelf een trainerId meesturen (verwacht: 400, mag niet)
 POST http://localhost:3030/trainings
 Content-Type: application/json
-Authorization: Bearer {{token}}
+Authorization: Bearer {{trainerToken}}
 
 {
   "title": "Krachttraining",
@@ -49,7 +91,7 @@ Authorization: Bearer {{token}}
   "trainerId": "6b20fe078f30f98601915d5b"
 }
 
-### Alle trainingen opvragen (met token)
+### Iedereen die ingelogd is mag trainingen bekijken (hier als lid)
 GET http://localhost:3030/trainings
 Authorization: Bearer {{token}}
 
@@ -61,18 +103,40 @@ Authorization: Bearer {{token}}
 GET http://localhost:3030/trainings/{{trainingId}}
 Authorization: Bearer {{token}}
 
-### Training wijzigen (alleen de velden die je meestuurt veranderen)
+### Lid probeert te wijzigen (verwacht: 403)
 PATCH http://localhost:3030/trainings/{{trainingId}}
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
+  "maxParticipants": 5
+}
+
+### Andere trainer probeert te wijzigen (verwacht: 403, niet zijn training)
+PATCH http://localhost:3030/trainings/{{trainingId}}
+Content-Type: application/json
+Authorization: Bearer {{trainer2Token}}
+
+{
+  "maxParticipants": 5
+}
+
+### Eigen trainer wijzigt (alleen de velden die je meestuurt veranderen)
+PATCH http://localhost:3030/trainings/{{trainingId}}
+Content-Type: application/json
+Authorization: Bearer {{trainerToken}}
+
+{
   "maxParticipants": 15
 }
 
-### Training verwijderen
+### Andere trainer probeert te verwijderen (verwacht: 403)
 DELETE http://localhost:3030/trainings/{{trainingId}}
-Authorization: Bearer {{token}}
+Authorization: Bearer {{trainer2Token}}
+
+### Eigen trainer verwijdert
+DELETE http://localhost:3030/trainings/{{trainingId}}
+Authorization: Bearer {{trainerToken}}
 
 ### Zonder token (verwacht: 401 NotAuthenticated)
 GET http://localhost:3030/trainings

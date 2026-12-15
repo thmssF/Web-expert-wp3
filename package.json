@@ -54,6 +54,7 @@
     "@feathersjs/transport-commons": "^5.0.56",
     "@feathersjs/typebox": "^5.0.56",
     "compression": "^1.8.2",
+    "feathers-permissions": "^2.1.4",
     "mongodb": "^6.19.0",
     "winston": "^3.19.0"
   },

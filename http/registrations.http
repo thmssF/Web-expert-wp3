@@ -1,3 +1,29 @@
+### Inloggen als trainer (Tom) - enkel een trainer mag trainingen aanmaken
+POST http://localhost:3030/authentication
+Content-Type: application/json
+
+{
+  "strategy": "local",
+  "email": "trainer@sportclub.be",
+  "password": "wachtwoord123"
+}
+
+> {% client.global.set("trainerToken", response.body.accessToken); %}
+
+### Een training met maar 1 plaats aanmaken (om "volzet" te testen)
+POST http://localhost:3030/trainings
+Content-Type: application/json
+Authorization: Bearer {{trainerToken}}
+
+{
+  "title": "Kleine groep",
+  "date": "2027-01-10T19:00:00.000Z",
+  "maxParticipants": 1,
+  "level": "beginner"
+}
+
+> {% client.global.set("trainingId", response.body._id); %}
+
 ### Inloggen als lid 1 (Jan)
 POST http://localhost:3030/authentication
 Content-Type: application/json
@@ -9,20 +35,6 @@ Content-Type: application/json
 }
 
 > {% client.global.set("token", response.body.accessToken); %}
-
-### Een training met maar 1 plaats aanmaken (om "volzet" te testen)
-POST http://localhost:3030/trainings
-Content-Type: application/json
-Authorization: Bearer {{token}}
-
-{
-  "title": "Kleine groep",
-  "date": "2027-01-10T19:00:00.000Z",
-  "maxParticipants": 1,
-  "level": "beginner"
-}
-
-> {% client.global.set("trainingId", response.body._id); %}
 
 ### Inschrijven voor de training
 POST http://localhost:3030/registrations

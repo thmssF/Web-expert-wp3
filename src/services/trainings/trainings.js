@@ -13,6 +13,8 @@ import {
   trainingQueryResolver
 } from './trainings.schema.js'
 import { TrainingService, getOptions } from './trainings.class.js'
+import checkPermissions from 'feathers-permissions'
+import { isTrainingOwner } from '../../hooks/is-training-owner.js'
 
 export const trainingPath = 'trainings'
 export const trainingMethods = ['find', 'get', 'create', 'patch', 'remove']
@@ -46,14 +48,17 @@ export const training = app => {
       find: [],
       get: [],
       create: [
+        checkPermissions({ roles: ['trainer'] }),
         schemaHooks.validateData(trainingDataValidator),
         schemaHooks.resolveData(trainingDataResolver)
       ],
       patch: [
+        checkPermissions({ roles: ['trainer'] }),
+        isTrainingOwner,
         schemaHooks.validateData(trainingPatchValidator),
         schemaHooks.resolveData(trainingPatchResolver)
       ],
-      remove: []
+      remove: [checkPermissions({ roles: ['trainer'] }), isTrainingOwner]
     },
     after: {
       all: []
